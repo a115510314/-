@@ -1,0 +1,19 @@
+{
+  "name": "course-authentication-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "具備安全 Session、SQLite 與密碼雜湊的登入註冊 API 範例",
+  "main": "src/server.js",
+  "scripts": {"start":"node src/server.js","dev":"node --watch src/server.js","test":"node --test"},
+  "engines": {"node": ">=22"},
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "better-sqlite3": "^12.4.1",
+    "connect-sqlite3": "^0.9.15",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.1.0",
+    "express-session": "^1.18.2",
+    "helmet": "^8.1.0"
+  },
+  "devDependencies": {"supertest":"^7.1.4"}
+}
