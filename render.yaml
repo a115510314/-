@@ -1,9 +1,9 @@
 services:
   - type: web
-    name: public-coursework-api
-    runtime: node
+    name: smart-wake-alarm-v3
+    runtime: python
     plan: free
-    buildCommand: npm install
-    startCommand: npm start
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4
     healthCheckPath: /health
     autoDeploy: true

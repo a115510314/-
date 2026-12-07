@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><meta name="description" content="智慧防回籠覺鬧鐘 V3.0">
+<title>醒醒！智慧防回籠覺鬧鐘 V3.0</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,"Noto Sans TC",sans-serif;color:#e8eef8;background:#101827;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#203b57 0,transparent 38%),#101827;min-height:100vh}
+header{max-width:1050px;margin:auto;padding:30px 22px 18px;display:flex;justify-content:space-between;gap:15px;align-items:center}
+h1{font-size:clamp(25px,4vw,38px);margin:0;letter-spacing:-1px}.sub{color:#9eafc5;margin:7px 0 0}
+.wrap{max-width:1050px;margin:auto;padding:0 22px 50px}.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+.panel{background:#192638;border:1px solid #2b3b50;border-radius:20px;padding:22px;box-shadow:0 15px 45px #0002}
+.panel h2{font-size:18px;margin:0 0 16px}.clock{font-size:clamp(44px,8vw,72px);font-weight:750;letter-spacing:-3px;font-variant-numeric:tabular-nums}
+.date{color:#a9bad0;margin:2px 0 18px}.status{color:#a9bad0;font-size:13px}.pill{display:inline-block;border-radius:99px;padding:6px 10px;background:#243a52;color:#b9d8f6;font-size:12px}
+button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 15px;background:#78b9ff;color:#102033;font-weight:700}
+button.secondary{background:#2a3b50;color:#dce9f8}button.danger{background:#512d39;color:#ffd9df}button:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.alarm{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid #2b3b50}.alarm:last-child{border:0}
+.alarm-time{font-size:25px;font-weight:750;font-variant-numeric:tabular-nums}.muted{color:#91a3ba;font-size:13px}.alarm-actions{display:flex;gap:7px}.alarm-actions button{padding:8px 10px;font-size:12px}
+label{display:block;font-size:13px;color:#b9c9dc;margin:12px 0 6px}input,select{width:100%;border:1px solid #344961;border-radius:10px;padding:11px;background:#101c2b;color:#f0f5fb}
+.days{display:flex;gap:6px;flex-wrap:wrap}.days label{margin:0}.days input{display:none}.days span{display:block;border:1px solid #3a4e65;padding:8px 10px;border-radius:9px;color:#aabbd0}.days input:checked+span{background:#284b6b;border-color:#78b9ff;color:white}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hidden{display:none!important}
+.notice{border:1px solid #755b32;background:#3a3020;color:#f6d99c;padding:13px;border-radius:12px;font-size:13px;line-height:1.65;margin-top:15px}
+.log{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #2b3b50;font-size:13px;gap:10px}.empty{color:#8194ac;padding:12px 0}
+.overlay{position:fixed;inset:0;background:#050b14c9;display:grid;place-items:center;padding:18px;z-index:5}.dialog{width:min(520px,100%);background:#1b2b3e;border:1px solid #40536b;border-radius:22px;padding:24px;max-height:90vh;overflow:auto}
+.task-title{font-size:25px;font-weight:800;margin:8px 0}.task-hint{color:#b3c3d7;line-height:1.6}.sequence{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.sequence button{min-width:48px}.big-emoji{font-size:64px;text-align:center;margin:15px}
+footer{color:#8294aa;text-align:center;font-size:12px;padding:25px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div><h1>醒醒！</h1><p class="sub">智慧防回籠覺鬧鐘系統 <span class="pill">V3.0</span></p></div><div class="pill" id="permission">通知權限尚未設定</div></header>
+<div class="wrap">
+<div class="grid">
+<section class="panel">
+<h2>現在時間</h2><div class="clock" id="clock">--:--:--</div><div class="date" id="date"></div>
+<div class="status" id="nextAlarm">尚未設定鬧鐘</div>
+<div class="actions"><button id="addBtn">＋ 新增鬧鐘</button><button class="secondary" id="notifyBtn">啟用通知</button><button class="secondary" id="testBtn">測試響鈴</button></div>
+<div class="notice">重要：請保持此頁面開啟，並避免手機進入省電/睡眠限制。瀏覽器關閉或系統停止背景分頁時，網頁無法保證準時響鈴。</div>
+</section>
+<section class="panel"><h2>防回籠設定</h2>
+<label for="defaultMode">預設喚醒強度</label><select id="defaultMode"><option value="gentle">溫和模式</option><option value="normal" selected>標準模式</option><option value="strong">強力模式</option></select>
+<label for="defaultTask">起床任務</label><select id="defaultTask"><option value="sequence">數字排序</option><option value="reaction">反應測試</option><option value="visual">圖像辨識</option></select>
+<label for="volume">初始音量</label><input id="volume" type="range" min="10" max="100" value="55">
+<p class="muted">響鈴會逐步增加音量，支援震動（裝置允許時）。完成任務後，還需在 5 分鐘內再次確認清醒。</p>
+</section>
+<section class="panel"><h2>我的鬧鐘</h2><div id="alarms"><div class="empty">還沒有鬧鐘，新增一個開始吧。</div></div></section>
+<section class="panel"><h2>起床紀錄</h2><div id="logs"><div class="empty">尚無紀錄</div></div><div class="actions"><button class="secondary" id="clearLogs">清除紀錄</button></div></section>
+</div></div>
+<footer>資料只保存在這個瀏覽器的本機儲存空間，不會上傳鬧鐘或起床紀錄。</footer>
+
+<div class="overlay hidden" id="alarmDialog"><div class="dialog"><h2 id="dialogTitle">新增鬧鐘</h2>
+<form id="alarmForm"><input type="hidden" id="alarmId">
+<div class="row"><div><label for="alarmTime">時間</label><input id="alarmTime" type="time" required value="07:00"></div><div><label for="alarmLabel">名稱</label><input id="alarmLabel" maxlength="30" value="起床時間"></div></div>
+<label>重複星期（不選代表每天）</label><div class="days" id="days">
+<label><input type="checkbox" value="1"><span>一</span></label><label><input type="checkbox" value="2"><span>二</span></label><label><input type="checkbox" value="3"><span>三</span></label><label><input type="checkbox" value="4"><span>四</span></label><label><input type="checkbox" value="5"><span>五</span></label><label><input type="checkbox" value="6"><span>六</span></label><label><input type="checkbox" value="0"><span>日</span></label></div>
+<div class="row"><div><label for="alarmMode">喚醒模式</label><select id="alarmMode"><option value="gentle">溫和</option><option value="normal" selected>標準</option><option value="strong">強力</option></select></div><div><label for="alarmTask">起床任務</label><select id="alarmTask"><option value="sequence">數字排序</option><option value="reaction">反應測試</option><option value="visual">圖像辨識</option></select></div></div>
+<div class="actions"><button type="submit">儲存鬧鐘</button><button type="button" class="secondary" id="cancelDialog">取消</button></div></form></div></div>
+
+<div class="overlay hidden" id="wakeOverlay"><div class="dialog"><div class="pill">起床任務</div><div class="task-title" id="wakeTitle">時間到了！</div><p class="task-hint" id="wakeHint">完成任務才能停止鬧鐘。</p><div id="taskArea"></div>
+<div class="actions"><button class="danger" id="stopBtn">停止聲音</button></div></div></div>
+<div class="overlay hidden" id="confirmOverlay"><div class="dialog"><div class="pill">5 分鐘清醒確認</div><div class="task-title">你真的起床了嗎？</div><p class="task-hint">請在 5 分鐘內按下確認。逾時將再次提醒，避免完成任務後又睡回去。</p><div class="actions"><button id="awakeBtn">我已經起床</button><button class="secondary" id="snoozeConfirm">再提醒一次</button></div></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const STORE="smart-wake-v3-alarms", LOGS="smart-wake-v3-logs";
+let alarms=JSON.parse(localStorage.getItem(STORE)||"[]"), logs=JSON.parse(localStorage.getItem(LOGS)||"[]");
+let ringing=null, audioCtx=null, masterGain=null, rampTimer=null, confirmTimer=null, activeAlarm=null, firedKey="";
+const save=()=>localStorage.setItem(STORE,JSON.stringify(alarms));
+const saveLogs=()=>localStorage.setItem(LOGS,JSON.stringify(logs.slice(0,100)));
+const pad=n=>String(n).padStart(2,"0");
+function render(){
+ $("alarms").innerHTML=alarms.length?alarms.map(a=>`<div class="alarm"><div><div class="alarm-time">${a.time}</div><div class="muted">${a.label} · ${a.days.length?a.days.map(d=>"日一二三四五六"[Number(d)]).join("、"):"每天"} · ${a.enabled?"已啟用":"已暫停"}</div></div><div class="alarm-actions"><button class="secondary" onclick="editAlarm('${a.id}')">編輯</button><button class="secondary" onclick="toggleAlarm('${a.id}')">${a.enabled?"暫停":"啟用"}</button><button class="danger" onclick="deleteAlarm('${a.id}')">刪除</button></div></div>`).join(""):'<div class="empty">還沒有鬧鐘，新增一個開始吧。</div>';
+ $("logs").innerHTML=logs.length?logs.slice(0,12).map(l=>`<div class="log"><span>${l.label} · ${l.result}</span><span class="muted">${new Date(l.at).toLocaleString("zh-TW")}</span></div>`).join(""):'<div class="empty">尚無紀錄</div>';
+}
+function openDialog(a){
+ $("alarmId").value=a?.id||"";$("dialogTitle").textContent=a?"編輯鬧鐘":"新增鬧鐘";$("alarmTime").value=a?.time||"07:00";$("alarmLabel").value=a?.label||"起床時間";$("alarmMode").value=a?.mode||$("defaultMode").value;$("alarmTask").value=a?.task||$("defaultTask").value;
+ document.querySelectorAll("#days input").forEach(x=>x.checked=!!a?.days?.includes(x.value));$("alarmDialog").classList.remove("hidden");
+}
+$("addBtn").onclick=()=>openDialog();$("cancelDialog").onclick=()=>$("alarmDialog").classList.add("hidden");
+$("alarmForm").onsubmit=e=>{e.preventDefault();const id=$("alarmId").value;const a={id:id||crypto.randomUUID(),time:$("alarmTime").value,label:$("alarmLabel").value.trim()||"起床時間",days:[...document.querySelectorAll("#days input:checked")].map(x=>x.value),mode:$("alarmMode").value,task:$("alarmTask").value,enabled:true};if(id)alarms=alarms.map(x=>x.id===id?a:x);else alarms.push(a);save();render();$("alarmDialog").classList.add("hidden");};
+window.editAlarm=id=>openDialog(alarms.find(a=>a.id===id));window.toggleAlarm=id=>{alarms=alarms.map(a=>a.id===id?{...a,enabled:!a.enabled}:a);save();render();};window.deleteAlarm=id=>{if(confirm("確定刪除此鬧鐘？")){alarms=alarms.filter(a=>a.id!==id);save();render();}};
+$("notifyBtn").onclick=async()=>{if(!("Notification"in window)){alert("此瀏覽器不支援通知");return;}const p=await Notification.requestPermission();$("permission").textContent="通知權限："+p;};
+function clock(){const d=new Date();$("clock").textContent=[d.getHours(),d.getMinutes(),d.getSeconds()].map(pad).join(":");$("date").textContent=d.toLocaleDateString("zh-TW",{weekday:"long",year:"numeric",month:"long",day:"numeric"});const next=alarms.filter(a=>a.enabled).sort((a,b)=>a.time.localeCompare(b.time))[0];$("nextAlarm").textContent=next?"已設定 "+alarms.filter(a=>a.enabled).length+" 個啟用中鬧鐘":"尚未設定啟用中的鬧鐘";}
+function dueCheck(){const d=new Date(),day=String(d.getDay()),minute=pad(d.getHours())+":"+pad(d.getMinutes());for(const a of alarms){if(!a.enabled||a.time!==minute||(a.days.length&&!a.days.includes(day)))continue;const key=a.id+":"+d.toDateString()+":"+minute;if(firedKey!==key){firedKey=key;trigger(a);break;}}}
+async function startSound(mode){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();await audioCtx.resume();masterGain=audioCtx.createGain();masterGain.gain.value=0.01;masterGain.connect(audioCtx.destination);const osc=audioCtx.createOscillator();osc.type="sine";osc.frequency.value=mode==="strong"?880:mode==="gentle"?440:660;osc.connect(masterGain);osc.start();let v=Number($("volume").value)/100;let t=0;rampTimer=setInterval(()=>{t++;if(masterGain&&audioCtx)masterGain.gain.setTargetAtTime(Math.min(v,0.01+t*(mode==="strong"?.09:.045)),audioCtx.currentTime,.25);if(navigator.vibrate)navigator.vibrate(mode==="strong"?[500,150,500]:[250,200,250]);},1000);ringing={osc};}catch(e){console.warn("Audio unavailable",e);}}
+function stopSound(){clearInterval(rampTimer);if(ringing?.osc){try{ringing.osc.stop()}catch(e){}}ringing=null;if(masterGain){try{masterGain.disconnect()}catch(e){}}if(navigator.vibrate)navigator.vibrate(0);}
+function trigger(a){activeAlarm=a;startSound(a.mode);if("Notification"in window&&Notification.permission==="granted")new Notification("醒醒！起床時間到了",{body:a.label+"，完成任務避免回籠覺。"});$("wakeTitle").textContent=a.label+"！起床時間到了";$("wakeOverlay").classList.remove("hidden");buildTask(a.task);}
+function buildTask(type){const area=$("taskArea");area.innerHTML="";if(type==="sequence"){ $("wakeHint").textContent="依照由小到大的順序點選數字。";let nums=[...Array(5)].map((_,i)=>i+1).sort(()=>Math.random()-.5),next=1;const box=document.createElement("div");box.className="sequence";nums.forEach(n=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{if(n===next){b.disabled=true;next++;if(next===6)taskDone();}else{b.classList.add("danger");setTimeout(()=>b.classList.remove("danger"),350);}};box.appendChild(b);});area.appendChild(box);
+}else if(type==="reaction"){ $("wakeHint").textContent="按下開始，等畫面變綠色後立刻點擊。";const b=document.createElement("button");b.textContent="開始反應測試";let start=0;b.onclick=()=>{b.disabled=true;b.textContent="等待變綠…";setTimeout(()=>{b.style.background="#65d69a";b.textContent="現在點我！";start=performance.now();b.disabled=false;b.onclick=()=>{const ms=Math.round(performance.now()-start);$("wakeHint").textContent="反應時間："+ms+" ms";taskDone();};},1200+Math.random()*2200);};area.appendChild(b);
+}else{$("wakeHint").textContent="找出與題目相同的圖案。";const target=["☀️","🌙","⭐","🌈"][Math.floor(Math.random()*4)],opts=[target,"🍀","🚀","🍎"].sort(()=>Math.random()-.5);const title=document.createElement("div");title.className="big-emoji";title.textContent=target;area.appendChild(title);const box=document.createElement("div");box.className="sequence";opts.forEach(o=>{const b=document.createElement("button");b.textContent=o;b.onclick=()=>{if(o===target)taskDone();else b.disabled=true;};box.appendChild(b);});area.appendChild(box);}}
+function taskDone(){stopSound();$("wakeOverlay").classList.add("hidden");$("confirmOverlay").classList.remove("hidden");clearTimeout(confirmTimer);confirmTimer=setTimeout(()=>{if(!$("confirmOverlay").classList.contains("hidden")){logs.unshift({label:activeAlarm.label,result:"清醒確認逾時，再次提醒",at:new Date().toISOString()});saveLogs();render();$("confirmOverlay").classList.add("hidden");trigger(activeAlarm);}},5*60*1000);}
+$("stopBtn").onclick=()=>stopSound();
+$("awakeBtn").onclick=()=>{clearTimeout(confirmTimer);$("confirmOverlay").classList.add("hidden");logs.unshift({label:activeAlarm.label,result:"成功起床",at:new Date().toISOString()});saveLogs();render();if(!activeAlarm.days.length){alarms=alarms.map(a=>a.id===activeAlarm.id?{...a,enabled:false}:a);save();render();}};
+$("snoozeConfirm").onclick=()=>{clearTimeout(confirmTimer);$("confirmOverlay").classList.add("hidden");setTimeout(()=>trigger(activeAlarm),60*1000);};
+$("testBtn").onclick=()=>{activeAlarm={label:"測試鬧鐘",mode:$("defaultMode").value,task:$("defaultTask").value,days:["1"]};trigger(activeAlarm);};
+$("clearLogs").onclick=()=>{if(confirm("清除所有起床紀錄？")){logs=[];saveLogs();render();}};
+if("Notification"in window)$("permission").textContent="通知權限："+Notification.permission;
+if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js").catch(console.warn);
+render();clock();setInterval(clock,1000);setInterval(dueCheck,1000);
+</script></body></html>
