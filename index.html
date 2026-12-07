@@ -1,33 +1,61 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>程式設計期末作業｜公開服務</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>智慧防回籠覺鬧鐘系統 V3.0｜測試網頁</title>
 <style>
-:root{color-scheme:light dark;font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif}
-body{margin:0;background:#f3f6fb;color:#172033;min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box}
-main{width:min(680px,100%);background:white;border:1px solid #e1e7f0;border-radius:20px;padding:30px;box-shadow:0 12px 40px #1d355710}
-h1{margin-top:0;font-size:1.7rem}p{line-height:1.7;color:#526078}
-.status{padding:14px;border-radius:12px;background:#eaf8ef;color:#176b36;margin:20px 0;font-weight:600}
-.links{display:grid;gap:12px}
-a{display:block;padding:15px;border:1px solid #dce4ef;border-radius:12px;color:#1558b0;text-decoration:none}
-a:hover{background:#f5f8fd}
-small{color:#718096}
+:root{font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color:#eaf1fb;background:#101827}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0%,#244763 0,transparent 40%),#101827}
+main{width:min(900px,calc(100% - 28px));margin:42px auto}.top,.panel{background:#1a293b;border:1px solid #30445b;border-radius:18px;padding:22px;margin-bottom:16px}
+h1{font-size:clamp(25px,5vw,38px);margin:0 0 8px}.muted{color:#a8bad0;line-height:1.7}.clock{font-size:clamp(48px,10vw,76px);font-weight:800;letter-spacing:-3px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel h2{font-size:18px;margin:0 0 14px}
+button,input{font:inherit}button{border:0;border-radius:10px;padding:11px 15px;background:#83c4ff;color:#102033;font-weight:700;cursor:pointer}button.secondary{background:#30445b;color:#eaf1fb}
+input{width:100%;padding:11px;border-radius:10px;border:1px solid #425871;background:#101d2c;color:white;margin:8px 0 12px}
+.actions{display:flex;gap:9px;flex-wrap:wrap}.status{margin-top:14px;padding:12px;background:#243b50;border-radius:10px;color:#c8e5ff}
+ul{padding-left:20px;color:#c3d1e1;line-height:1.8}footer{text-align:center;color:#8195ad;font-size:12px;padding:10px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}main{margin:20px auto}}
 </style>
 </head>
-<body>
-<main>
-<h1>程式設計期末作業</h1>
-<p>這是一個公開、免登入的專案入口。直接透過網址即可瀏覽，不需要註冊帳號或輸入密碼。</p>
-<div class="status">✓ 網頁已載入，公開服務可供瀏覽</div>
-<h2>服務資訊</h2>
-<div class="links">
-<a href="./health.json">健康狀態資料（JSON）</a>
-<a href="./info.json">專案資訊（JSON）</a>
-<a href="https://github.com/a115510314/-">查看 GitHub 原始碼</a>
-</div>
-<p><small>注意：GitHub Pages 提供靜態網頁託管；本頁的 JSON 是靜態資料，不是執行中的 Express API。</small></p>
+<body><main>
+<section class="top">
+<h1>醒醒！智慧防回籠覺鬧鐘系統 <span style="color:#83c4ff">V3.0</span></h1>
+<p class="muted">純前端測試版｜直接由 GitHub Pages 開啟，不需要登入或連接伺服器。</p>
+<div class="clock" id="clock">--:--:--</div><div class="muted" id="today"></div>
+<div class="status" id="status" role="status">網頁已載入，可以開始測試。</div>
+</section>
+<div class="grid">
+<section class="panel">
+<h2>測試鬧鐘</h2>
+<label for="alarmTime">設定測試時間</label><input id="alarmTime" type="time">
+<div class="actions"><button id="saveAlarm">儲存鬧鐘</button><button class="secondary" id="clearAlarm">清除鬧鐘</button></div>
+<p class="muted" id="alarmInfo">目前沒有設定鬧鐘。</p>
+</section>
+<section class="panel">
+<h2>功能測試</h2>
+<p class="muted">按下按鈕測試瀏覽器音效、震動及本機儲存功能。</p>
+<div class="actions"><button id="soundTest">測試響鈴</button><button class="secondary" id="vibrateTest">測試震動</button></div>
+<div class="actions" style="margin-top:10px"><button class="secondary" id="storageTest">測試本機儲存</button></div>
+</section>
+<section class="panel">
+<h2>測試結果</h2><ul id="results"><li>尚未執行測試。</li></ul>
+</section>
+<section class="panel">
+<h2>使用方式</h2>
+<ul><li>此網頁只使用 HTML、CSS 與 JavaScript。</li><li>設定與測試資料只存在目前瀏覽器。</li><li>不需要 Flask、API、資料庫或其他伺服器。</li><li>網頁需保持開啟；瀏覽器關閉或裝置休眠時，無法保證鬧鐘準時響起。</li></ul>
+</section>
+</div><footer>智慧防回籠覺鬧鐘系統 V3.0 · GitHub Pages 靜態測試版</footer>
 </main>
-</body>
-</html>
+<script>
+const $=id=>document.getElementById(id), KEY="smart-wake-static-test-alarm";
+function tick(){const d=new Date();$("clock").textContent=d.toLocaleTimeString("zh-TW",{hour12:false});$("today").textContent=d.toLocaleDateString("zh-TW",{weekday:"long",year:"numeric",month:"long",day:"numeric"});}
+tick();setInterval(tick,1000);
+function report(message){const li=document.createElement("li");li.textContent=new Date().toLocaleTimeString("zh-TW")+" — "+message;const list=$("results");if(list.children.length===1&&list.textContent.includes("尚未執行"))list.innerHTML="";list.prepend(li);$("status").textContent=message;}
+function showAlarm(){const value=localStorage.getItem(KEY);$("alarmInfo").textContent=value?"已儲存鬧鐘時間："+value:"目前沒有設定鬧鐘。";if(value)$("alarmTime").value=value;}
+$("saveAlarm").onclick=()=>{const v=$("alarmTime").value;if(!v){report("請先選擇鬧鐘時間。");return;}localStorage.setItem(KEY,v);showAlarm();report("鬧鐘時間已儲存在本機瀏覽器。");};
+$("clearAlarm").onclick=()=>{localStorage.removeItem(KEY);showAlarm();report("已清除本機鬧鐘設定。");};
+$("soundTest").onclick=async()=>{try{const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error("瀏覽器不支援 Web Audio");const c=new C();await c.resume();const o=c.createOscillator(),g=c.createGain();o.frequency.value=660;g.gain.value=.12;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.7);o.onended=()=>c.close();report("響鈴測試完成。");}catch(e){report("音效測試失敗："+e.message);}};
+$("vibrateTest").onclick=()=>{if(navigator.vibrate){navigator.vibrate([180,100,180]);report("已送出震動測試指令。");}else report("此瀏覽器或裝置不支援震動。");};
+$("storageTest").onclick=()=>{try{localStorage.setItem("wake-test-check","OK");const ok=localStorage.getItem("wake-test-check")==="OK";localStorage.removeItem("wake-test-check");report(ok?"本機儲存功能正常。":"本機儲存測試未通過。");}catch(e){report("本機儲存不可用："+e.message);}};
+showAlarm();
+</script></body></html>
