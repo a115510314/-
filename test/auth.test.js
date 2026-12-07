@@ -23,6 +23,13 @@ test("註冊、登入狀態查詢與登出完整流程", async () => {
   const logout = await agent.post("/api/auth/logout");
   assert.equal(logout.status, 204);
   assert.equal((await agent.get("/api/auth/me")).status, 401);
+
+  // 再次登入，確認登入端點也能建立新的有效 Session。
+  const login = await agent.post("/api/auth/login").send({
+    email: "student@example.com", password: "correct-horse-battery"
+  });
+  assert.equal(login.status, 200);
+  assert.equal((await agent.get("/api/auth/me")).status, 200);
   db.close();
 });
 
