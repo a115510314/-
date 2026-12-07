@@ -5,7 +5,7 @@ const helmet = require("helmet");
 const { rateLimit } = require("express-rate-limit");
 const { createDatabase } = require("./db");
 
-const EMAIL_RE = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SESSION_COOKIE = "auth.sid";
 
 /** 建立 Express app；注入 DB / session store 可讓整合測試隔離資料。 */
